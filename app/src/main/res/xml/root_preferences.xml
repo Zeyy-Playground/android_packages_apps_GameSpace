@@ -87,7 +87,7 @@
             android:summary="%s"
             android:title="@string/ringer_mode_title" />
 
-        <com.haloui.support.preferences.SystemSettingSwitchPreference
+        <com.lineage.support.preferences.SystemSettingSwitchPreference
             android:key="gamespace_suppress_fullscreen_intent"
             android:summary="@string/suppress_fullscreen_intent_summary"
             android:title="@string/suppress_fullscreen_intent_title" />
@@ -123,7 +123,7 @@
             android:key="gamespace_adb_disabled"
             android:title="@string/adb_disabled_title" />
 
-        <com.haloui.support.preferences.CustomSeekBarPreference
+        <com.lineage.support.preferences.CustomSeekBarPreference
             android:key="gamespace_menu_opacity"
             android:title="@string/gamespace_menu_opacity_title"
             android:defaultValue="100"
