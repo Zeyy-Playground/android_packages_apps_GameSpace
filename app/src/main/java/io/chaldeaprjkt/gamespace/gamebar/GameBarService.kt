@@ -441,7 +441,7 @@ class GameBarService : Hilt_GameBarService() {
             return
         }
 
-        actionRecorder.isVisible = true
+        actionRecorder.isVisible = barExpanded
         actionRecorder.isSelected = isRecording
         screenUtils.setRecorderCallback(recorderCallback)
 
