@@ -26,6 +26,9 @@ class CoverflowCarousel(context: Context, attrs: AttributeSet?) :
 
     var onSelectionChanged: ((position: Int) -> Unit)? = null
 
+    /** Reports the position including the fraction between two cards. */
+    var onScrollPositionChanged: ((position: Float) -> Unit)? = null
+
     var selection = NO_POSITION
         private set
 
@@ -89,7 +92,10 @@ class CoverflowCarousel(context: Context, attrs: AttributeSet?) :
             }
             restyleCard(child, offset)
         }
-        closestChild?.let(::selectCard)
+        closestChild?.let {
+            selectCard(it)
+            reportPosition(it, closestOffset)
+        }
     }
 
     private fun restyleCard(child: View, offset: Float) {
@@ -113,6 +119,13 @@ class CoverflowCarousel(context: Context, attrs: AttributeSet?) :
         is GradientDrawable -> drawable
         is RippleDrawable -> (drawable.getDrawable(0)?.mutate() as? GradientDrawable)
         else -> null
+    }
+
+    private fun reportPosition(child: View, offset: Float) {
+        val position = getChildAdapterPosition(child)
+        if (position == NO_POSITION) return
+        val direction = if (layoutDirection == LAYOUT_DIRECTION_RTL) -1 else 1
+        onScrollPositionChanged?.invoke(position - direction * offset / cardAdvance)
     }
 
     private fun selectCard(child: View) {

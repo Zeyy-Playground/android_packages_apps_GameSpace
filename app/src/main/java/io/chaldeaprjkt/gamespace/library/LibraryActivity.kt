@@ -172,6 +172,7 @@ class LibraryActivity : Hilt_LibraryActivity() {
         }
         coverflow.adapter = adapter
         coverflow.onSelectionChanged = { position -> showGameInfo(position) }
+        coverflow.onScrollPositionChanged = { position -> indicator.position = position }
         coverflow.setOnKeyListener { _, keyCode, event ->
             if (event.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
             when (keyCode) {
@@ -241,7 +242,7 @@ class LibraryActivity : Hilt_LibraryActivity() {
         gameTitle.text = entry.label
         gameMode.text = resources.getStringArray(R.array.game_mode_names)
             .getOrNull(entry.mode) ?: getString(R.string.game_mode_unsupported)
-        indicator.show(adapter.itemCount, position)
+        indicator.count = adapter.itemCount
         backdrop.setGlowColor(glowColorOf(entry))
         showSession(entry.packageName)
     }
