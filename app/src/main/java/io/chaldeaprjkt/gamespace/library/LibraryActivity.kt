@@ -56,7 +56,7 @@ class LibraryActivity : Hilt_LibraryActivity() {
     private lateinit var gameTitle: TextView
     private lateinit var gameMode: TextView
     private lateinit var playButton: Button
-    private lateinit var gameSettingsButton: Button
+    private lateinit var gameSettingsButton: View
     private lateinit var addGamesButton: Button
     private lateinit var settingsButton: ImageButton
 

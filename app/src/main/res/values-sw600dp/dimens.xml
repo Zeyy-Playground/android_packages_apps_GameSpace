@@ -4,7 +4,7 @@
     SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <dimen name="coverflow_tile_width">320dp</dimen>
-    <dimen name="coverflow_tile_height">180dp</dimen>
-    <dimen name="coverflow_icon_size">103dp</dimen>
+    <dimen name="coverflow_tile_width">360dp</dimen>
+    <dimen name="coverflow_tile_height">240dp</dimen>
+    <dimen name="coverflow_icon_size">128dp</dimen>
 </resources>

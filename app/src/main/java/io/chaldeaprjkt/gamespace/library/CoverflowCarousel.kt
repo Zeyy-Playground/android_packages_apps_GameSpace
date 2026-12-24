@@ -5,10 +5,11 @@
 package io.chaldeaprjkt.gamespace.library
 
 import android.content.Context
-import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.util.DisplayMetrics
 import android.view.View
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.PagerSnapHelper
@@ -28,11 +29,11 @@ class CoverflowCarousel(context: Context, attrs: AttributeSet?) :
 
     private val tileWidth = resources.getDimensionPixelSize(R.dimen.coverflow_tile_width)
     private val tileSpacing = resources.getDimensionPixelSize(R.dimen.coverflow_tile_spacing)
-    private val cardElevation = CARD_ELEVATION_DP * resources.displayMetrics.density
+    private val density = resources.displayMetrics.density
     private val cardAdvance = (tileWidth + 2 * tileSpacing).toFloat()
 
-    private val centerTint = ColorStateList.valueOf(context.getColor(R.color.librarySecondaryContainer))
-    private val sideTint = ColorStateList.valueOf(context.getColor(R.color.librarySurfaceContainerHigh))
+    private val centerColor = context.getColor(R.color.librarySecondaryContainer)
+    private val sideColor = context.getColor(R.color.librarySurfaceContainer)
 
     private val snapHelper = CarouselSnapHelper()
 
@@ -91,22 +92,24 @@ class CoverflowCarousel(context: Context, attrs: AttributeSet?) :
 
     private fun restyleCard(child: View, offset: Float) {
         val distance = (abs(offset) / cardAdvance).coerceAtMost(1f)
-        child.cameraDistance = width * 2.2f
-        child.rotationY = -(offset / cardAdvance).coerceIn(-1f, 1f) * MAX_TILT_DEGREES
         child.scaleX = 1f - distance * SIDE_SCALE_LOSS
         child.scaleY = child.scaleX
-        child.alpha = 1f - distance * SIDE_ALPHA_LOSS
-        child.translationZ = (1f - distance) * cardElevation
+        // Pull side cards inwards so scaling doesn't widen the gap
+        child.translationX =
+            -(offset / cardAdvance).coerceIn(-1f, 1f) * tileWidth * SIDE_SCALE_LOSS / 2f
+
+        (child.background.mutate() as GradientDrawable).apply {
+            cornerRadius = (CENTER_RADIUS_DP + (SIDE_RADIUS_DP - CENTER_RADIUS_DP) * distance) * density
+            setColor(ColorUtils.blendARGB(centerColor, sideColor, distance))
+        }
+        child.clipToOutline = true
+        child.invalidateOutline()
     }
 
     private fun selectCard(child: View) {
         val position = getChildAdapterPosition(child)
         if (position == NO_POSITION || position == selection) return
         selection = position
-        for (i in 0 until childCount) {
-            val other = getChildAt(i) ?: continue
-            other.backgroundTintList = if (other === child) centerTint else sideTint
-        }
         onSelectionChanged?.invoke(position)
     }
 
@@ -144,10 +147,9 @@ class CoverflowCarousel(context: Context, attrs: AttributeSet?) :
     }
 
     companion object {
-        private const val MAX_TILT_DEGREES = 18f
-        private const val SIDE_SCALE_LOSS = 0.08f
-        private const val SIDE_ALPHA_LOSS = 0.35f
-        private const val CARD_ELEVATION_DP = 12f
+        private const val SIDE_SCALE_LOSS = 0.2f
+        private const val CENTER_RADIUS_DP = 40f
+        private const val SIDE_RADIUS_DP = 28f
         private const val GLIDE_MILLISECONDS_PER_INCH = 200f
         private const val MAX_FLING_SETTLE_MS = 80
     }

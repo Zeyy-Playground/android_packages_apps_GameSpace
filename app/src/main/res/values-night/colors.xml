@@ -23,5 +23,7 @@
     <color name="librarySecondaryContainer">@android:color/system_secondary_container_dark</color>
     <color name="libraryOnSecondaryContainer">@android:color/system_on_secondary_container_dark</color>
     <color name="librarySurfaceContainerHigh">@android:color/system_surface_container_high_dark</color>
+    <color name="librarySurfaceContainer">@android:color/system_surface_container_dark</color>
+    <color name="libraryOnSurfaceVariant">@android:color/system_on_surface_variant_dark</color>
     <color name="libraryControlHighlight">@android:color/system_control_highlight_dark</color>
 </resources>

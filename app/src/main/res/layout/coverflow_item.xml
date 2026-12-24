@@ -8,15 +8,12 @@
     android:layout_height="@dimen/coverflow_tile_height"
     android:layout_marginStart="@dimen/coverflow_tile_spacing"
     android:layout_marginEnd="@dimen/coverflow_tile_spacing"
-    android:background="@drawable/cover_tile_bg"
-    android:backgroundTint="@color/librarySurfaceContainerHigh">
+    android:background="@drawable/cover_tile_bg">
 
     <ImageView
         android:id="@+id/banner"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/cover_banner_clip"
-        android:clipToOutline="true"
         android:scaleType="centerCrop"
         android:visibility="gone" />
 
