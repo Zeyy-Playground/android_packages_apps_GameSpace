@@ -5,7 +5,9 @@
 package io.chaldeaprjkt.gamespace.library
 
 import android.content.Context
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.util.AttributeSet
 import android.util.DisplayMetrics
 import android.view.View
@@ -98,12 +100,19 @@ class CoverflowCarousel(context: Context, attrs: AttributeSet?) :
         child.translationX =
             -(offset / cardAdvance).coerceIn(-1f, 1f) * tileWidth * SIDE_SCALE_LOSS / 2f
 
-        (child.background.mutate() as GradientDrawable).apply {
-            cornerRadius = (CENTER_RADIUS_DP + (SIDE_RADIUS_DP - CENTER_RADIUS_DP) * distance) * density
+        cardShape(child.background)?.apply {
+            cornerRadius =
+                (CENTER_RADIUS_DP + (SIDE_RADIUS_DP - CENTER_RADIUS_DP) * distance) * density
             setColor(ColorUtils.blendARGB(centerColor, sideColor, distance))
         }
         child.clipToOutline = true
         child.invalidateOutline()
+    }
+
+    private fun cardShape(background: Drawable?): GradientDrawable? = when (val drawable = background?.mutate()) {
+        is GradientDrawable -> drawable
+        is RippleDrawable -> (drawable.getDrawable(0)?.mutate() as? GradientDrawable)
+        else -> null
     }
 
     private fun selectCard(child: View) {
