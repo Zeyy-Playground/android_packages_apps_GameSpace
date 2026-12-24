@@ -21,6 +21,8 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.graphics.Point
+import android.graphics.drawable.Icon
+import android.net.Uri
 import android.os.Binder
 import android.os.Handler
 import android.os.Looper
@@ -29,7 +31,9 @@ import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import androidx.core.view.*
-import com.android.systemui.screenrecord.IRecordingCallback
+import com.android.systemui.screenrecord.ScreenRecordingAudioSource
+import com.android.systemui.screenrecord.service.IScreenRecordingServiceCallback
+import com.android.systemui.screenrecord.shared.model.ScreenRecordingParameters
 import dagger.hilt.android.AndroidEntryPoint
 import io.chaldeaprjkt.gamespace.R
 import io.chaldeaprjkt.gamespace.data.AppSettings
@@ -410,19 +414,43 @@ class GameBarService : Hilt_GameBarService() {
             return
         }
 
-        recorder.addRecordingCallback(object : IRecordingCallback.Stub() {
-            override fun onRecordingStart() {
-                handler.post { actionRecorder.isSelected = true }
+        var isStarting = false
+        var isRecording = false
+        recorder.setCallback(object : IScreenRecordingServiceCallback.Stub() {
+            override fun onRecordingStarted() {
+                handler.post {
+                    isStarting = false
+                    isRecording = true
+                    actionRecorder.isSelected = true
+                }
             }
 
-            override fun onRecordingEnd() {
-                handler.post { actionRecorder.isSelected = false }
+            override fun onRecordingInterrupted(userId: Int, reason: Int) {
+                handler.post {
+                    isStarting = false
+                    isRecording = false
+                    actionRecorder.isSelected = false
+                }
             }
+
+            override fun onSavingRecording(recordingUri: Uri?, notificationId: Int) = Unit
+            override fun onRecordingSaved(recordingUri: Uri?, thumbnail: Icon?, notificationId: Int) = Unit
+            override fun onRecordingSaveError(recordingUri: Uri?, notificationId: Int) = Unit
         })
 
         actionRecorder.setOnClickListener {
-            if (recorder.isStarting) return@setOnClickListener
-            if (!recorder.isRecording) recorder.startRecording() else recorder.stopRecording()
+            if (isStarting) return@setOnClickListener
+            if (!isRecording) {
+                isStarting = true
+                recorder.startRecording(ScreenRecordingParameters(
+                    captureTarget = null,
+                    audioSource = ScreenRecordingAudioSource.NONE,
+                    displayId = Display.DEFAULT_DISPLAY,
+                    shouldShowTaps = false,
+                ))
+            } else {
+                recorder.stopRecording(0) // StopReason.STOP_UNKNOWN
+            }
             barExpanded = false
         }
     }

@@ -30,7 +30,7 @@ import android.os.UserHandle
 import android.provider.Settings
 import android.view.WindowManager
 import com.android.internal.util.ScreenshotHelper
-import com.android.systemui.screenrecord.IRemoteRecording
+import com.android.systemui.screenrecord.service.IScreenRecordingService
 import javax.inject.Inject
 import kotlin.system.exitProcess
 
@@ -40,12 +40,12 @@ import kotlin.system.exitProcess
 class ScreenUtils @Inject constructor(private val context: Context) {
 
     private var isRecorderBound = false
-    private var remoteRecording: IRemoteRecording? = null
+    private var remoteRecording: IScreenRecordingService? = null
     private var wakelock: PowerManager.WakeLock? = null
     private val recorderConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
             try {
-                remoteRecording = IRemoteRecording.Stub.asInterface(service)
+                remoteRecording = IScreenRecordingService.Stub.asInterface(service)
             } catch (e: Exception) {
                 e.printStackTrace()
                 exitProcess(1)
@@ -57,7 +57,7 @@ class ScreenUtils @Inject constructor(private val context: Context) {
         }
     }
 
-    val recorder: IRemoteRecording? get() = remoteRecording
+    val recorder: IScreenRecordingService? get() = remoteRecording
 
     private var isGestureLocked = false
 
@@ -65,7 +65,7 @@ class ScreenUtils @Inject constructor(private val context: Context) {
         isRecorderBound = context.bindServiceAsUser(Intent().apply {
             component = ComponentName(
                 "com.android.systemui",
-                "com.android.systemui.screenrecord.RecordingService"
+                "com.android.systemui.screenrecord.service.ScreenRecordingService"
             )
         }, recorderConnection, Context.BIND_AUTO_CREATE, UserHandle.CURRENT)
         if (!isRecorderBound) {
