@@ -5,12 +5,19 @@
 package io.chaldeaprjkt.gamespace.library
 
 import android.app.Activity
+import android.app.ActivityManager
+import android.app.WallpaperColors
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.os.BatteryManager
 import android.os.Bundle
+import android.text.format.Formatter
 import android.view.KeyEvent
 import android.view.View
 import android.widget.Button
@@ -27,15 +34,20 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.chaldeaprjkt.gamespace.R
 import io.chaldeaprjkt.gamespace.data.AppSettings
 import io.chaldeaprjkt.gamespace.data.GameConfig
+import io.chaldeaprjkt.gamespace.data.SessionRecorder
 import io.chaldeaprjkt.gamespace.data.SystemSettings
 import io.chaldeaprjkt.gamespace.data.UserGame
 import io.chaldeaprjkt.gamespace.preferences.AppListPreferences
 import io.chaldeaprjkt.gamespace.preferences.appselector.AppSelectorActivity
 import io.chaldeaprjkt.gamespace.settings.PerAppSettingsActivity
 import io.chaldeaprjkt.gamespace.settings.PerAppSettingsFragment
+import io.chaldeaprjkt.gamespace.settings.SessionReportActivity
 import io.chaldeaprjkt.gamespace.settings.SettingsActivity
 import io.chaldeaprjkt.gamespace.utils.GameModeUtils
+import io.chaldeaprjkt.gamespace.widget.LibraryBackdropView
+import io.chaldeaprjkt.gamespace.widget.WavyIndicatorView
 import javax.inject.Inject
+import kotlin.math.roundToInt
 
 @AndroidEntryPoint(ComponentActivity::class)
 class LibraryActivity : Hilt_LibraryActivity() {
@@ -59,6 +71,25 @@ class LibraryActivity : Hilt_LibraryActivity() {
     private lateinit var gameSettingsButton: View
     private lateinit var addGamesButton: Button
     private lateinit var settingsButton: ImageButton
+    private lateinit var backdrop: LibraryBackdropView
+    private lateinit var indicator: WavyIndicatorView
+    private lateinit var temperature: TextView
+    private lateinit var freeMemory: TextView
+    private lateinit var sessionStats: View
+    private lateinit var sessionTime: TextView
+    private lateinit var sessionFps: TextView
+    private lateinit var sessionDrain: TextView
+
+    @Inject
+    lateinit var recorder: SessionRecorder
+
+    private val glowColors = HashMap<String, Int>()
+
+    private val statusReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            showStatus(intent)
+        }
+    }
 
     private val selectorResult =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -80,6 +111,17 @@ class LibraryActivity : Hilt_LibraryActivity() {
         bindViews()
         setupCoverflow()
         setupActions()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        registerReceiver(statusReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            ?.let(::showStatus)
+    }
+
+    override fun onStop() {
+        unregisterReceiver(statusReceiver)
+        super.onStop()
     }
 
     override fun onResume() {
@@ -112,6 +154,14 @@ class LibraryActivity : Hilt_LibraryActivity() {
         gameSettingsButton = findViewById(R.id.game_settings)
         addGamesButton = findViewById(R.id.add_games)
         settingsButton = findViewById(R.id.settings_button)
+        backdrop = findViewById(R.id.backdrop)
+        indicator = findViewById(R.id.indicator)
+        temperature = findViewById(R.id.temperature)
+        freeMemory = findViewById(R.id.free_memory)
+        sessionStats = findViewById(R.id.session_stats)
+        sessionTime = findViewById(R.id.session_time)
+        sessionFps = findViewById(R.id.session_fps)
+        sessionDrain = findViewById(R.id.session_drain)
     }
 
     private fun setupCoverflow() {
@@ -153,6 +203,13 @@ class LibraryActivity : Hilt_LibraryActivity() {
     }
 
     private fun setupActions() {
+        sessionStats.setOnClickListener {
+            val entry = adapter.get(coverflow.selection) ?: return@setOnClickListener
+            startActivity(
+                Intent(this, SessionReportActivity::class.java)
+                    .putExtra(SessionReportActivity.EXTRA_PACKAGE, entry.packageName)
+            )
+        }
         settingsButton.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
@@ -184,6 +241,36 @@ class LibraryActivity : Hilt_LibraryActivity() {
         gameTitle.text = entry.label
         gameMode.text = resources.getStringArray(R.array.game_mode_names)
             .getOrNull(entry.mode) ?: getString(R.string.game_mode_unsupported)
+        indicator.show(adapter.itemCount, position)
+        backdrop.setGlowColor(glowColorOf(entry))
+        showSession(entry.packageName)
+    }
+
+    private fun glowColorOf(entry: LibraryEntry) = glowColors.getOrPut(entry.packageName) {
+        runCatching { WallpaperColors.fromDrawable(entry.icon).primaryColor.toArgb() }
+            .getOrDefault(getColor(R.color.libraryPrimary))
+    }
+
+    private fun showSession(packageName: String) {
+        val summary = recorder.summaryOf(packageName)
+        sessionStats.isVisible = summary != null
+        if (summary == null) return
+        sessionTime.text = getString(R.string.library_session_minutes, summary.minutes.coerceAtLeast(1))
+        sessionFps.isVisible = summary.avgFps > 0
+        sessionFps.text = getString(R.string.library_session_fps, summary.avgFps)
+        sessionDrain.text = getString(R.string.library_session_drain, summary.drain)
+    }
+
+    private fun showStatus(battery: Intent) {
+        val tenths = battery.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
+        temperature.isVisible = tenths != Int.MIN_VALUE
+        temperature.text = getString(R.string.library_temperature, (tenths / 10f).roundToInt())
+        val memory = ActivityManager.MemoryInfo()
+        getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
+        freeMemory.text = getString(
+            R.string.library_free_memory,
+            Formatter.formatShortFileSize(this, memory.availMem)
+        )
     }
 
     private fun refresh() {
@@ -203,6 +290,7 @@ class LibraryActivity : Hilt_LibraryActivity() {
             }.getOrNull()
         }.sortedBy { it.label.lowercase() }
 
+        glowColors.clear()
         adapter.submit(entries)
         if (entries.isEmpty()) {
             contentView.isVisible = false

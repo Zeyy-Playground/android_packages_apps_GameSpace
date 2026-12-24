@@ -7,6 +7,11 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <io.chaldeaprjkt.gamespace.widget.LibraryBackdropView
+        android:id="@+id/backdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -36,15 +41,18 @@
                 android:layout_height="0dp"
                 android:layout_weight="1" />
 
+            <TextView
+                android:id="@+id/temperature"
+                style="@style/GameSpaceTheme.Library.StatusChip"
+                android:drawableStart="@drawable/ic_thermostat" />
+
+            <TextView
+                android:id="@+id/free_memory"
+                style="@style/GameSpaceTheme.Library.StatusChip"
+                android:drawableStart="@drawable/ic_chip_memory" />
+
             <io.chaldeaprjkt.gamespace.widget.BatteryView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="20dp"
-                android:drawablePadding="6dp"
-                android:fontFamily="sans-serif-medium"
-                android:gravity="center_vertical"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="15sp" />
+                style="@style/GameSpaceTheme.Library.StatusChip" />
 
             <ImageButton
                 android:id="@+id/settings_button"
@@ -84,6 +92,11 @@
                 android:layout_height="0dp"
                 android:layout_weight="1" />
 
+            <io.chaldeaprjkt.gamespace.widget.WavyIndicatorView
+                android:id="@+id/indicator"
+                android:layout_width="match_parent"
+                android:layout_height="16dp" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -108,19 +121,62 @@
                         android:fontFamily="google-sans-flex"
                         android:maxLines="1"
                         android:textColor="?android:attr/textColorPrimary"
-                        android:textSize="28sp"
+                        android:textSize="32sp"
                         android:textStyle="bold" />
 
-                    <TextView
-                        android:id="@+id/game_mode"
-                        android:layout_width="wrap_content"
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:background="@drawable/library_chip"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="4dp"
-                        android:textColor="@color/libraryOnSecondaryContainer"
-                        android:textSize="13sp" />
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/game_mode"
+                                style="@style/GameSpaceTheme.Library.StatChip.Mode"
+                                android:drawableStart="@drawable/ic_chip_speed" />
+
+                            <LinearLayout
+                                android:id="@+id/session_stats"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="?android:attr/selectableItemBackground"
+                                android:contentDescription="@string/session_report_title"
+                                android:focusable="true"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:layout_marginEnd="8dp"
+                                    android:text="@string/library_last_session"
+                                    android:textColor="@color/libraryOnSurfaceVariant"
+                                    android:textSize="12sp" />
+
+                                <TextView
+                                    android:id="@+id/session_time"
+                                    style="@style/GameSpaceTheme.Library.StatChip"
+                                    android:drawableStart="@drawable/ic_timer" />
+
+                                <TextView
+                                    android:id="@+id/session_fps"
+                                    style="@style/GameSpaceTheme.Library.StatChip"
+                                    android:drawableStart="@drawable/ic_chip_fps" />
+
+                                <TextView
+                                    android:id="@+id/session_drain"
+                                    style="@style/GameSpaceTheme.Library.StatChip"
+                                    android:drawableStart="@drawable/ic_trending_down" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </HorizontalScrollView>
                 </LinearLayout>
 
                 <ImageButton

@@ -18,6 +18,7 @@
     <color name="librarySurfaceContainerHigh">@android:color/system_surface_container_high_light</color>
     <color name="librarySurfaceContainer">@android:color/system_surface_container_light</color>
     <color name="libraryOnSurfaceVariant">@android:color/system_on_surface_variant_light</color>
+    <color name="libraryTertiary">@android:color/system_tertiary_light</color>
     <color name="libraryControlHighlight">@android:color/system_control_highlight_light</color>
 
     <color name="barBackgroundCollapsed">@android:color/system_neutral1_50</color>

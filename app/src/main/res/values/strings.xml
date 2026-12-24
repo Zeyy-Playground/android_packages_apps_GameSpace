@@ -49,6 +49,12 @@
 
     <string name="play_button_title">Play</string>
     <string name="game_settings_button_title">Game settings</string>
+    <string name="library_last_session">Last session</string>
+    <string name="library_session_minutes">%1$d min</string>
+    <string name="library_session_fps">%1$d FPS</string>
+    <string name="library_session_drain">\u2212%1$d%%</string>
+    <string name="library_temperature">%1$d\u00b0C</string>
+    <string name="library_free_memory">%1$s free</string>
     <string name="library_empty_title">No games yet</string>
     <string name="library_empty_summary">Add games to your library to see them here</string>
     <string name="add_games_button_title">Add games</string>

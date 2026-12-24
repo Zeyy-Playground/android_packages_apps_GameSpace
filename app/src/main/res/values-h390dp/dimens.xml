@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="coverflow_tile_width">280dp</dimen>
+    <dimen name="coverflow_tile_height">200dp</dimen>
+    <dimen name="coverflow_icon_size">128dp</dimen>
+</resources>

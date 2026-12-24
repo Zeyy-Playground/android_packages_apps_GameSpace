@@ -156,8 +156,8 @@ class CoverflowCarousel(context: Context, attrs: AttributeSet?) :
     }
 
     companion object {
-        private const val SIDE_SCALE_LOSS = 0.2f
-        private const val CENTER_RADIUS_DP = 40f
+        private const val SIDE_SCALE_LOSS = 0.3f
+        private const val CENTER_RADIUS_DP = 44f
         private const val SIDE_RADIUS_DP = 28f
         private const val GLIDE_MILLISECONDS_PER_INCH = 200f
         private const val MAX_FLING_SETTLE_MS = 80

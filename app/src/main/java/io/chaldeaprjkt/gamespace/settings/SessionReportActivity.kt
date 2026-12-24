@@ -34,6 +34,10 @@ class SessionReportActivity : Hilt_SessionReportActivity() {
     @Inject
     lateinit var recorder: SessionRecorder
 
+    companion object {
+        const val EXTRA_PACKAGE = "session_package"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         layoutInflater.inflate(
@@ -48,7 +52,7 @@ class SessionReportActivity : Hilt_SessionReportActivity() {
     private fun bind() {
         val empty = findViewById<TextView>(R.id.session_empty)
         val content = findViewById<View>(R.id.session_content)
-        val record = recorder.lastRecord()
+        val record = recorder.lastRecord(intent.getStringExtra(EXTRA_PACKAGE))
         if (record == null || record.samples.isEmpty()) {
             empty.visibility = View.VISIBLE
             content.visibility = View.GONE

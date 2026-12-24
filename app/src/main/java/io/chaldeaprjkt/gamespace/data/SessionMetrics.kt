@@ -41,3 +41,9 @@ data class SessionRecord(
     val endLevel: Int,
     val samples: List<MetricSample>,
 )
+
+data class SessionSummary(
+    val minutes: Int,
+    val avgFps: Int,
+    val drain: Int,
+)

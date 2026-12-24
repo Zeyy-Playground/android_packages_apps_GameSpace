@@ -35,6 +35,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 class SessionRecorder(private val context: Context, private val gson: Gson) {
 
@@ -42,6 +43,10 @@ class SessionRecorder(private val context: Context, private val gson: Gson) {
     private val windowManager by lazy { context.getSystemService(WindowManager::class.java) }
     private val powerManager by lazy { context.getSystemService(PowerManager::class.java) }
     private val batteryManager by lazy { context.getSystemService(BatteryManager::class.java) }
+
+    private val summaries by lazy {
+        context.getSharedPreferences("session_summaries", Context.MODE_PRIVATE)
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val samples = ArrayList<MetricSample>(1024)
@@ -183,13 +188,31 @@ class SessionRecorder(private val context: Context, private val gson: Gson) {
             endLevel = snapshot.last().level,
             samples = snapshot,
         )
-        runCatching { reportFile().writeText(json.toJson(record)) }
-            .onFailure { Log.w(TAG, "report write failed", it) }
+        runCatching {
+            val text = json.toJson(record)
+            reportFile().writeText(text)
+            reportFile(packageName).writeText(text)
+            saveSummary(record)
+        }.onFailure { Log.w(TAG, "report write failed", it) }
         return snapshot.size
     }
 
-    fun lastRecord(): SessionRecord? = runCatching {
-        val text = reportFile().takeIf { it.exists() }?.readText()
+    fun summaryOf(pkg: String): SessionSummary? {
+        val values = summaries.getString(pkg, null)?.split(',')?.mapNotNull { it.toIntOrNull() }
+        if (values == null || values.size != 3) return null
+        return SessionSummary(values[0], values[1], values[2])
+    }
+
+    private fun saveSummary(record: SessionRecord) {
+        val fps = record.samples.map { it.fps }.filter { it.isFinite() && it > 0f }
+        val minutes = record.samples.size / 60
+        val avgFps = if (fps.isEmpty()) 0 else fps.average().roundToInt()
+        val drain = (record.startLevel - record.endLevel).coerceAtLeast(0)
+        summaries.edit().putString(record.packageName, "$minutes,$avgFps,$drain").apply()
+    }
+
+    fun lastRecord(pkg: String? = null): SessionRecord? = runCatching {
+        val text = reportFile(pkg).takeIf { it.exists() }?.readText()
             ?: return@runCatching null
         val root = JsonParser.parseString(text).asJsonObject
         SessionRecord(
@@ -332,7 +355,8 @@ class SessionRecorder(private val context: Context, private val gson: Gson) {
         fpsCallback = null
     }
 
-    private fun reportFile() = File(context.filesDir, REPORT_FILE)
+    private fun reportFile(pkg: String? = null) =
+        File(context.filesDir, if (pkg == null) REPORT_FILE else "session_$pkg.json")
 
     companion object {
         private const val TAG = "SessionRecorder"
