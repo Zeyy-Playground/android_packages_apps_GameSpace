@@ -172,6 +172,7 @@ public class MiniPlayerView extends LinearLayout {
         setButtonEnabled(mNext, active);
         mPlay.setImageResource(isPlaying()
                 ? R.drawable.ic_player_pause : R.drawable.ic_player_play);
+        mPlay.setSelected(isPlaying());
         mPlay.setContentDescription(getContext().getString(
                 isPlaying() ? R.string.player_pause : R.string.player_play));
         mSeek.setPlayback(active ? mController.getPlaybackState() : null,

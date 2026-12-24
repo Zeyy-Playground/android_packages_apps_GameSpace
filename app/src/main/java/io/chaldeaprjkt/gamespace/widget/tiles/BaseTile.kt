@@ -36,6 +36,15 @@ abstract class BaseTile @JvmOverloads constructor(
         prepareLayout()
     }
 
+    /** While the panel is being edited, a tap goes to this instead of the tile. */
+    var editClick: (() -> Unit)? = null
+
+    override fun performClick(): Boolean {
+        val edit = editClick ?: return super.performClick()
+        edit()
+        return true
+    }
+
     val appSettings by lazy { context.entryPointOf<ServiceViewEntryPoint>().appSettings() }
     val systemSettings by lazy { context.entryPointOf<ServiceViewEntryPoint>().systemSettings() }
 

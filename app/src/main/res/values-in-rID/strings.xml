@@ -114,4 +114,18 @@
     <string name="player_next">Berikutnya</string>
     <string name="player_idle_title">Tidak ada musik</string>
     <string name="player_idle_summary">Putar dari Sonvra</string>
+    <string name="action_sidebar">Sidebar</string>
+    <string name="tiles_edit">Edit</string>
+    <string name="tiles_done">Selesai</string>
+    <string name="tile_wifi">Wi-Fi</string>
+    <string name="tile_data">Data seluler</string>
+    <string name="tile_bluetooth">Bluetooth</string>
+    <string name="tile_dnd">Jangan ganggu</string>
+    <string name="tile_rotation">Rotasi otomatis</string>
+    <string name="tile_brightness">Kecerahan otomatis</string>
+    <string name="tile_flashlight">Senter</string>
+    <string name="tile_airplane">Mode pesawat</string>
+    <string name="tile_location">Lokasi</string>
+    <string name="tile_battery">Hemat baterai</string>
+    <string name="tile_dark">Tema gelap</string>
 </resources>

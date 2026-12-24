@@ -36,6 +36,10 @@ class PanelView @JvmOverloads constructor(
         LayoutInflater.from(context).inflate(R.layout.panel_view, this, true)
         isClickable = true
         isFocusable = true
+        val grid = findViewById<TileGridView>(R.id.tile_grid)
+        findViewById<android.widget.TextView>(R.id.tiles_edit).setOnClickListener {
+            grid.toggleEditing(it as android.widget.TextView)
+        }
     }
 
     override fun onAttachedToWindow() {

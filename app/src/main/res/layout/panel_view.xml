@@ -102,12 +102,30 @@
 
             <include layout="@layout/tiles" />
 
-            <io.chaldeaprjkt.gamespace.widget.MemoryView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center"
-                android:textSize="13sp" />
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical">
+
+                <io.chaldeaprjkt.gamespace.widget.MemoryView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tiles_edit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:background="@drawable/player_button"
+                    android:gravity="center"
+                    android:paddingHorizontal="16dp"
+                    android:text="@string/tiles_edit"
+                    android:textColor="@color/player_on_container"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
         </LinearLayout>
     </ScrollView>

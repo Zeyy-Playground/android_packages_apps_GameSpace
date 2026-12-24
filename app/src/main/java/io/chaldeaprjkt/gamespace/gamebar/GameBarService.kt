@@ -252,6 +252,7 @@ class GameBarService : Hilt_GameBarService() {
         panelButton()
         screenshotButton()
         recorderButton()
+        sidebarButton()
     }
 
     private fun updateBackground() {
@@ -384,6 +385,20 @@ class GameBarService : Hilt_GameBarService() {
         rootBarView.findViewById<ImageButton>(R.id.action_screenshot).apply {
             alpha = appSettings.menuOpacity / 100f
             setOnClickListener { takeShot() }
+        }
+    }
+
+    private fun sidebarButton() {
+        rootBarView.findViewById<ImageButton>(R.id.action_sidebar).apply {
+            alpha = appSettings.menuOpacity / 100f
+            setOnClickListener {
+                val intent = Intent("com.libremobileos.sidebar.SHOW_SIDEBAR").setClassName(
+                    "com.libremobileos.sidebar",
+                    "com.libremobileos.sidebar.service.SidebarService"
+                )
+                runCatching { startServiceAsUser(intent, android.os.UserHandle.CURRENT) }
+                barExpanded = false
+            }
         }
     }
 
