@@ -15,10 +15,12 @@
  */
 package io.chaldeaprjkt.gamespace.widget.tiles
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.view.animation.OvershootInterpolator
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
@@ -42,9 +44,27 @@ abstract class BaseTile @JvmOverloads constructor(
     /** Remove or add marker shown while the panel is being edited. */
     var badge = BADGE_NONE
         set(value) {
+            if (field == value) return
+            val appearing = field == BADGE_NONE
             field = value
+            badgeAnimator?.cancel()
+            badgeScale = 1f
+            if (appearing) {
+                badgeAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+                    duration = 250
+                    interpolator = OvershootInterpolator()
+                    addUpdateListener {
+                        badgeScale = it.animatedValue as Float
+                        invalidate()
+                    }
+                    start()
+                }
+            }
             invalidate()
         }
+
+    private var badgeScale = 1f
+    private var badgeAnimator: ValueAnimator? = null
 
     private val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
@@ -55,6 +75,8 @@ abstract class BaseTile @JvmOverloads constructor(
         val x = width / 2f + 17 * dp
         val y = 8 * dp
         badgePaint.color = if (badge == BADGE_REMOVE) 0xFFE5484D.toInt() else 0xFF2E9E5B.toInt()
+        val save = canvas.save()
+        canvas.scale(badgeScale, badgeScale, x, y)
         canvas.drawCircle(x, y, 8 * dp, badgePaint)
         badgePaint.color = Color.WHITE
         badgePaint.strokeWidth = 1.8f * dp
@@ -67,6 +89,7 @@ abstract class BaseTile @JvmOverloads constructor(
             canvas.drawLine(x - arm, y, x + arm, y, badgePaint)
             canvas.drawLine(x, y - arm, x, y + arm, badgePaint)
         }
+        canvas.restoreToCount(save)
     }
 
     /** While the panel is being edited, a tap goes to this instead of the tile. */
