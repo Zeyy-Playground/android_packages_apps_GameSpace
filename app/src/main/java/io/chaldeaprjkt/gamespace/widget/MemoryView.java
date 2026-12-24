@@ -17,6 +17,7 @@ package io.chaldeaprjkt.gamespace.widget;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
@@ -40,6 +41,12 @@ public class MemoryView extends TextView {
         mActivityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
         mHandler = new Handler(Looper.getMainLooper());
         mWorker = new MemInfoWorker();
+
+        int size = (int) (14 * getResources().getDisplayMetrics().density);
+        Drawable icon = context.getDrawable(R.drawable.ic_memory);
+        icon.setBounds(0, 0, size, size);
+        icon.setTint(getCurrentTextColor());
+        setCompoundDrawablesRelative(icon, null, null, null);
     }
 
     /* Hijack this method to detect visibility rather than
@@ -72,9 +79,9 @@ public class MemoryView extends TextView {
         public void run() {
             ActivityManager.MemoryInfo memInfo = new ActivityManager.MemoryInfo();
             mActivityManager.getMemoryInfo(memInfo);
-            int availMemMiB = (int)(memInfo.availMem / 1048576L);
-            int totalMemMiB = (int)(memInfo.totalMem / 1048576L);
-            setText(getContext().getString(R.string.memory_format, availMemMiB, totalMemMiB));
+            float availGb = memInfo.availMem / 1073741824f;
+            float totalGb = memInfo.totalMem / 1073741824f;
+            setText(getContext().getString(R.string.memory_gb, availGb, totalGb));
 
             mHandler.postDelayed(this, 1000);
         }

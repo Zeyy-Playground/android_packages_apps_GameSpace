@@ -56,7 +56,8 @@ class PanelView @JvmOverloads constructor(
             val minY = safeArea.top + 16.dp
             val maxY = safeArea.top + (parent as View).height - safeArea.bottom - height - 16.dp
             if (minY > maxY) {
-                y = relativeY.coerceIn(maxY, minY).toFloat()
+                // Too tall for the margins: centre it so the corners are not cut
+                y = (((parent as View).height - height) / 2).coerceAtLeast(0).toFloat()
             } else {
                 y = relativeY.coerceIn(minY, maxY).toFloat()
             }

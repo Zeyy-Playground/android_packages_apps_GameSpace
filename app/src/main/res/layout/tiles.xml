@@ -16,10 +16,12 @@
      limitations under the License.
 -->
 
-<HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<io.chaldeaprjkt.gamespace.widget.PagedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="10dp"
+    android:layout_marginTop="8dp"
+    android:id="@+id/tile_pages"
+    android:overScrollMode="never"
     android:scrollbars="none">
 
     <io.chaldeaprjkt.gamespace.widget.TileGridView
@@ -55,4 +57,4 @@
             android:importantForAccessibility="yes" />
     
     </io.chaldeaprjkt.gamespace.widget.TileGridView>
-</HorizontalScrollView>
+</io.chaldeaprjkt.gamespace.widget.PagedScrollView>

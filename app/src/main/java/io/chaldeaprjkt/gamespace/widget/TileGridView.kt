@@ -4,12 +4,12 @@
 package io.chaldeaprjkt.gamespace.widget
 
 import android.content.Context
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.AttributeSet
 import android.view.DragEvent
 import android.view.View
 import android.widget.GridLayout
-import android.widget.HorizontalScrollView
 import android.widget.TextView
 import io.chaldeaprjkt.gamespace.R
 import io.chaldeaprjkt.gamespace.widget.tiles.BaseTile
@@ -32,6 +32,9 @@ class TileGridView @JvmOverloads constructor(
     private val tiles = LinkedHashMap<String, BaseTile>()
     private var shown = mutableListOf<String>()
     private var editing = false
+    private var lastEdgeScroll = 0L
+
+    private val pages get() = parent as PagedScrollView
 
     override fun onFinishInflate() {
         super.onFinishInflate()
@@ -87,12 +90,27 @@ class TileGridView @JvmOverloads constructor(
     }
 
     private fun render() {
+        val page = pages.page
         removeAllViews()
         val keys = if (editing) shown + tiles.keys.filter { it !in shown } else shown
-        val width = resources.getDimensionPixelSize(R.dimen.tile_width)
+        val width = if (pages.width > 0) pages.width / COLUMNS
+            else resources.getDimensionPixelSize(R.dimen.tile_width)
+        val pageCount = maxOf(1, (keys.size + PAGE_SIZE - 1) / PAGE_SIZE)
+        pages.pageWidth = width * COLUMNS
+        // Pad the last page so it can be scrolled fully into place
+        minimumWidth = pages.width + (pageCount - 1) * pages.pageWidth
+        val dots = rootView.findViewById<PageDotsView>(R.id.tile_dots)
+        pages.onPageChanged = { dots.show(pageCount, it) }
+        dots.show(pageCount, minOf(page, pageCount - 1))
+        post { pages.goTo(minOf(page, pageCount - 1), false) }
         for (key in keys) {
             val tile = tiles.getValue(key)
-            tile.alpha = if (key in shown) 1f else 0.38f
+            tile.getChildAt(0).alpha = if (key in shown) 1f else 0.38f
+            tile.badge = when {
+                !editing -> BaseTile.BADGE_NONE
+                key in shown -> BaseTile.BADGE_REMOVE
+                else -> BaseTile.BADGE_ADD
+            }
             tile.editClick = if (editing) {
                 {
                     if (!shown.remove(key)) shown.add(key)
@@ -118,12 +136,18 @@ class TileGridView @JvmOverloads constructor(
         if (!editing) return false
         val dragged = event.localState as? String ?: return false
         if (event.action == DragEvent.ACTION_DRAG_LOCATION) {
-            // Scroll when the finger is near the edge of the visible area
-            val scroll = parent as HorizontalScrollView
+            // Turn the page when the finger is held near either edge
             val view = tiles.getValue(target)
-            val x = view.left + event.x - scroll.scrollX
-            if (x < view.width / 2) scroll.smoothScrollBy(-view.width, 0)
-            if (x > scroll.width - view.width / 2) scroll.smoothScrollBy(view.width, 0)
+            val x = view.left + event.x - pages.scrollX
+            val step = when {
+                x < view.width / 2 -> -1
+                x > pages.width - view.width / 2 -> 1
+                else -> 0
+            }
+            if (step != 0 && SystemClock.uptimeMillis() - lastEdgeScroll > 700) {
+                lastEdgeScroll = SystemClock.uptimeMillis()
+                pages.goTo(pages.page + step)
+            }
         }
         if (event.action == DragEvent.ACTION_DROP && dragged != target && target in shown) {
             val index = shown.indexOf(target)
@@ -137,5 +161,7 @@ class TileGridView @JvmOverloads constructor(
 
     private companion object {
         const val KEY = "gamespace_panel_tiles"
+        const val COLUMNS = 5
+        const val PAGE_SIZE = COLUMNS * 2
     }
 }

@@ -16,6 +16,9 @@
 package io.chaldeaprjkt.gamespace.widget.tiles
 
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
@@ -34,6 +37,36 @@ abstract class BaseTile @JvmOverloads constructor(
         isClickable = true
         isFocusable = true
         prepareLayout()
+    }
+
+    /** Remove or add marker shown while the panel is being edited. */
+    var badge = BADGE_NONE
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    private val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        if (badge == BADGE_NONE) return
+        val dp = resources.displayMetrics.density
+        val x = width / 2f + 17 * dp
+        val y = 8 * dp
+        badgePaint.color = if (badge == BADGE_REMOVE) 0xFFE5484D.toInt() else 0xFF2E9E5B.toInt()
+        canvas.drawCircle(x, y, 8 * dp, badgePaint)
+        badgePaint.color = Color.WHITE
+        badgePaint.strokeWidth = 1.8f * dp
+        badgePaint.strokeCap = Paint.Cap.ROUND
+        val arm = 3 * dp
+        if (badge == BADGE_REMOVE) {
+            canvas.drawLine(x - arm, y - arm, x + arm, y + arm, badgePaint)
+            canvas.drawLine(x - arm, y + arm, x + arm, y - arm, badgePaint)
+        } else {
+            canvas.drawLine(x - arm, y, x + arm, y, badgePaint)
+            canvas.drawLine(x, y - arm, x, y + arm, badgePaint)
+        }
     }
 
     /** While the panel is being edited, a tap goes to this instead of the tile. */
@@ -68,4 +101,9 @@ abstract class BaseTile @JvmOverloads constructor(
         isSelected = !isSelected
     }
 
+    companion object {
+        const val BADGE_NONE = 0
+        const val BADGE_REMOVE = 1
+        const val BADGE_ADD = 2
+    }
 }

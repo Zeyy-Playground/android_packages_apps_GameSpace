@@ -9,8 +9,8 @@
 
         <io.chaldeaprjkt.gamespace.widget.CookieImageView
             android:id="@+id/player_art"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:importantForAccessibility="no" />
 
         <LinearLayout
@@ -80,6 +80,6 @@
     <io.chaldeaprjkt.gamespace.widget.WavySeekBar
         android:id="@+id/player_seek"
         android:layout_width="match_parent"
-        android:layout_height="28dp"
+        android:layout_height="22dp"
         android:layout_marginTop="4dp" />
 </merge>

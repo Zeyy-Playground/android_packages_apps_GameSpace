@@ -45,7 +45,9 @@ class BatteryView @JvmOverloads constructor(
     private fun render(intent: Intent) {
         val reading = batteryReadingOf(intent) ?: return
         text = context.getString(R.string.battery_percentage, reading.percentage)
-        setCompoundDrawablesWithIntrinsicBounds(reading.icon, 0, 0, 0)
+        val size = (14 * resources.displayMetrics.density).toInt()
+        val drawable = context.getDrawable(reading.icon)?.apply { setBounds(0, 0, size, size) }
+        setCompoundDrawablesRelative(drawable, null, null, null)
     }
 
     override fun onAttachedToWindow() {
