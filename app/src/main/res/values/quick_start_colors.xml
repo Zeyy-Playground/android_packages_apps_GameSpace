@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="quick_start_dialog_bg">@android:color/system_surface_container_light</color>
-    <color name="quick_start_card">@android:color/system_surface_bright_light</color>
-</resources>

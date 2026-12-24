@@ -34,8 +34,6 @@ import io.chaldeaprjkt.gamespace.R
 import io.chaldeaprjkt.gamespace.data.GameOptimizationManager
 import io.chaldeaprjkt.gamespace.preferences.AppListPreferences
 import io.chaldeaprjkt.gamespace.preferences.appselector.AppSelectorActivity
-import io.chaldeaprjkt.gamespace.preferences.QuickStartAppPreference
-import io.chaldeaprjkt.gamespace.preferences.QuickStartAppPreferenceDialogFragment
 import javax.inject.Inject
 
 @AndroidEntryPoint(SettingsBasePreferenceFragment::class)
@@ -105,16 +103,6 @@ class SettingsFragment : Hilt_SettingsFragment(), Preference.OnPreferenceChangeL
     override fun onResume() {
         super.onResume()
         apps?.updateAppList()
-    }
-
-    override fun onDisplayPreferenceDialog(preference: Preference) {
-        if (preference is QuickStartAppPreference) {
-            val dialogFragment = QuickStartAppPreferenceDialogFragment.newInstance(preference.key)
-            dialogFragment.setTargetFragment(this, 0)
-            dialogFragment.show(parentFragmentManager, "QuickStartAppPreferenceDialogFragment")
-        } else {
-            super.onDisplayPreferenceDialog(preference)
-        }
     }
 
     override fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
