@@ -26,13 +26,16 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.RemoteException
 import android.os.UserHandle
 import android.provider.Settings
+import android.util.Log
 import android.view.WindowManager
 import com.android.internal.util.ScreenshotHelper
 import com.android.systemui.screenrecord.service.IScreenRecordingService
+import com.android.systemui.screenrecord.service.IScreenRecordingServiceCallback
+import com.android.systemui.screenrecord.shared.model.ScreenRecordingParameters
 import javax.inject.Inject
-import kotlin.system.exitProcess
 
 /**
  * utilities for interacting with system screenshot and recorder service
@@ -41,18 +44,22 @@ class ScreenUtils @Inject constructor(private val context: Context) {
 
     private var isRecorderBound = false
     private var remoteRecording: IScreenRecordingService? = null
+    private var recorderCallback: IScreenRecordingServiceCallback? = null
     private var wakelock: PowerManager.WakeLock? = null
     private val recorderConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
-            try {
-                remoteRecording = IScreenRecordingService.Stub.asInterface(service)
-            } catch (e: Exception) {
-                e.printStackTrace()
-                exitProcess(1)
+            val recorder = IScreenRecordingService.Stub.asInterface(service)
+            remoteRecording = recorder
+            if (recorderCallback != null) {
+                registerCallback(recorder)
             }
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
+            remoteRecording = null
+        }
+
+        override fun onBindingDied(name: ComponentName?) {
             remoteRecording = null
         }
     }
@@ -61,15 +68,56 @@ class ScreenUtils @Inject constructor(private val context: Context) {
 
     private var isGestureLocked = false
 
+    private fun registerCallback(recorder: IScreenRecordingService?) {
+        val service = recorder ?: return
+        try {
+            service.setCallback(recorderCallback)
+        } catch (e: RemoteException) {
+            Log.w(TAG, "Failed to update screen recording callback", e)
+            remoteRecording = null
+        }
+    }
+
+    fun setRecorderCallback(callback: IScreenRecordingServiceCallback?) {
+        recorderCallback = callback
+        registerCallback(remoteRecording)
+    }
+
+    fun startRecording(parameters: ScreenRecordingParameters): Boolean {
+        val recorder = remoteRecording ?: return false
+        return try {
+            recorder.startRecording(parameters)
+            true
+        } catch (e: RemoteException) {
+            Log.w(TAG, "Failed to start screen recording", e)
+            remoteRecording = null
+            false
+        }
+    }
+
+    fun stopRecording(reason: Int): Boolean {
+        val recorder = remoteRecording ?: return false
+        return try {
+            recorder.stopRecording(reason)
+            true
+        } catch (e: RemoteException) {
+            Log.w(TAG, "Failed to stop screen recording", e)
+            remoteRecording = null
+            false
+        }
+    }
+
     fun bind() {
-        isRecorderBound = context.bindServiceAsUser(Intent().apply {
-            component = ComponentName(
-                "com.android.systemui",
-                "com.android.systemui.screenrecord.service.ScreenRecordingService"
-            )
-        }, recorderConnection, Context.BIND_AUTO_CREATE, UserHandle.CURRENT)
         if (!isRecorderBound) {
-            exitProcess(1)
+            isRecorderBound = context.bindServiceAsUser(Intent().apply {
+                component = ComponentName(
+                    "com.android.systemui",
+                    "com.android.systemui.screenrecord.service.ScreenRecordingService"
+                )
+            }, recorderConnection, Context.BIND_AUTO_CREATE, UserHandle.CURRENT)
+            if (!isRecorderBound) {
+                Log.e(TAG, "Failed to bind to ScreenRecordingService")
+            }
         }
         @Suppress("DEPRECATION") // we use it for stay-awake feature
         wakelock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
@@ -79,9 +127,20 @@ class ScreenUtils @Inject constructor(private val context: Context) {
     fun unbind() {
         wakelock?.takeIf { it.isHeld }?.release()
         if (isRecorderBound) {
-            context.unbindService(recorderConnection)
+            try {
+                remoteRecording?.setCallback(null)
+            } catch (e: RemoteException) {
+                Log.w(TAG, "Failed to clear screen recording callback", e)
+            }
+            try {
+                context.unbindService(recorderConnection)
+            } catch (e: IllegalArgumentException) {
+                Log.w(TAG, "ScreenRecordingService was not bound", e)
+            }
+            isRecorderBound = false
         }
         remoteRecording = null
+        recorderCallback = null
         if (isGestureLocked) {
             Settings.System.putIntForUser(context.contentResolver,
                     Settings.System.LOCK_GESTURE_STATUS, 0, UserHandle.USER_CURRENT)
@@ -118,4 +177,8 @@ class ScreenUtils @Inject constructor(private val context: Context) {
             field = enable
             isGestureLocked = enable
         }
+
+    companion object {
+        private const val TAG = "GameSpaceScreenUtils"
+    }
 }

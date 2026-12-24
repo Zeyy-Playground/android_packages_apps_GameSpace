@@ -100,6 +100,30 @@ class GameBarService : Hilt_GameBarService() {
     private val firstPaint = Runnable { initActions() }
     private var shouldClose = false
     private var isGameStarting = false
+    private var actionRecorder: ImageButton? = null
+    private var isStartingRecording = false
+    private var isRecording = false
+    private val recorderCallback = object : IScreenRecordingServiceCallback.Stub() {
+        override fun onRecordingStarted() {
+            handler.post {
+                isStartingRecording = false
+                isRecording = true
+                actionRecorder?.isSelected = true
+            }
+        }
+
+        override fun onRecordingInterrupted(userId: Int, reason: Int) {
+            handler.post {
+                isStartingRecording = false
+                isRecording = false
+                actionRecorder?.isSelected = false
+            }
+        }
+
+        override fun onSavingRecording(recordingUri: Uri?, notificationId: Int) = Unit
+        override fun onRecordingSaved(recordingUri: Uri?, thumbnail: Icon?, notificationId: Int) = Unit
+        override fun onRecordingSaveError(recordingUri: Uri?, notificationId: Int) = Unit
+    }
 
     private var barExpanded = false
         set(value) {
@@ -179,6 +203,8 @@ class GameBarService : Hilt_GameBarService() {
 
     override fun onDestroy() {
         onGameLeave()
+        screenUtils.setRecorderCallback(null)
+        actionRecorder = null
         danmakuService.destroy()
         super.onDestroy()
     }
@@ -408,48 +434,34 @@ class GameBarService : Hilt_GameBarService() {
 
     private fun recorderButton() {
         val actionRecorder = rootBarView.findViewById<ImageButton>(R.id.action_record)
+        this.actionRecorder = actionRecorder
         actionRecorder.alpha = appSettings.menuOpacity / 100f
-        val recorder = screenUtils.recorder ?: run {
+        screenUtils.recorder ?: run {
             actionRecorder.isVisible = false
             return
         }
 
-        var isStarting = false
-        var isRecording = false
-        recorder.setCallback(object : IScreenRecordingServiceCallback.Stub() {
-            override fun onRecordingStarted() {
-                handler.post {
-                    isStarting = false
-                    isRecording = true
-                    actionRecorder.isSelected = true
-                }
-            }
-
-            override fun onRecordingInterrupted(userId: Int, reason: Int) {
-                handler.post {
-                    isStarting = false
-                    isRecording = false
-                    actionRecorder.isSelected = false
-                }
-            }
-
-            override fun onSavingRecording(recordingUri: Uri?, notificationId: Int) = Unit
-            override fun onRecordingSaved(recordingUri: Uri?, thumbnail: Icon?, notificationId: Int) = Unit
-            override fun onRecordingSaveError(recordingUri: Uri?, notificationId: Int) = Unit
-        })
+        actionRecorder.isVisible = true
+        actionRecorder.isSelected = isRecording
+        screenUtils.setRecorderCallback(recorderCallback)
 
         actionRecorder.setOnClickListener {
-            if (isStarting) return@setOnClickListener
+            if (isStartingRecording) return@setOnClickListener
             if (!isRecording) {
-                isStarting = true
-                recorder.startRecording(ScreenRecordingParameters(
+                isStartingRecording = true
+                if (!screenUtils.startRecording(ScreenRecordingParameters(
                     captureTarget = null,
                     audioSource = ScreenRecordingAudioSource.NONE,
                     displayId = Display.DEFAULT_DISPLAY,
                     shouldShowTaps = false,
-                ))
+                ))) {
+                    isStartingRecording = false
+                }
             } else {
-                recorder.stopRecording(0) // StopReason.STOP_UNKNOWN
+                if (!screenUtils.stopRecording(0)) { // StopReason.STOP_UNKNOWN
+                    isRecording = false
+                    actionRecorder.isSelected = false
+                }
             }
             barExpanded = false
         }
