@@ -52,6 +52,7 @@ abstract class BaseTile @JvmOverloads constructor(
         LayoutInflater.from(context)
             .inflate(R.layout.panel_tile, this, true)
         setOnClickListener(this)
+        orientation = VERTICAL
     }
 
     override fun onClick(v: View?) {

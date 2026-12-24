@@ -16,31 +16,36 @@
      limitations under the License.
 -->
 
-<GridLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="wrap_content"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="4dp"
-    android:columnCount="2"
+    android:layout_marginTop="12dp"
+    android:baselineAligned="false"
     android:orientation="horizontal">
 
     <io.chaldeaprjkt.gamespace.widget.tiles.GameModeTile
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1" />
 
     <io.chaldeaprjkt.gamespace.widget.tiles.FPSInfoTile
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1" />
 
     <io.chaldeaprjkt.gamespace.widget.tiles.StayAwakeTile
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1" />
 
     <io.chaldeaprjkt.gamespace.widget.tiles.LockGestureTile
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1" />
 
     <io.chaldeaprjkt.gamespace.widget.tiles.NotificationTile
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1" />
 
-</GridLayout>
+</LinearLayout>

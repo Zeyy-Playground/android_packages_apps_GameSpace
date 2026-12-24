@@ -110,4 +110,10 @@
         <item>performance</item>
         <item>powersave</item>
     </string-array>
+    <string name="player_play">Putar</string>
+    <string name="player_pause">Jeda</string>
+    <string name="player_previous">Sebelumnya</string>
+    <string name="player_next">Berikutnya</string>
+    <string name="player_idle_title">Tidak ada musik</string>
+    <string name="player_idle_summary">Putar dari Sonvra</string>
 </resources>

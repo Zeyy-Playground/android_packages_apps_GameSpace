@@ -16,6 +16,7 @@
   -->
 
 <resources>
+    <dimen name="panel_width">306dp</dimen>
     <dimen name="actions_size">36dp</dimen>
 
     <dimen name="coverflow_tile_width">224dp</dimen>

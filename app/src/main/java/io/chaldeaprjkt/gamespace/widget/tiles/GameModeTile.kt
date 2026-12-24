@@ -48,6 +48,8 @@ class GameModeTile @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        title?.visibility = View.GONE
+        summary?.visibility = View.VISIBLE
         title?.text = context.getString(R.string.game_mode_title)
         activeMode = gameModeUtils.activeGame?.mode ?: GameManager.GAME_MODE_STANDARD
         icon?.setImageResource(R.drawable.ic_speed)

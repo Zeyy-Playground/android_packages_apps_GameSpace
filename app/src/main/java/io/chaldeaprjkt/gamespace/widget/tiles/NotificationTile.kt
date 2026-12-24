@@ -42,6 +42,8 @@ class NotificationTile @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        title?.visibility = View.GONE
+        summary?.visibility = View.VISIBLE
         title?.text = context.getString(R.string.notification_mode_title)
         activeMode = appSettings.danmakuNotification
         icon?.setImageResource(R.drawable.ic_action_heads_up)

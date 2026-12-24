@@ -30,7 +30,7 @@
         android:scrollbars="none">
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="@dimen/panel_width"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="13dp">
@@ -100,12 +100,24 @@
                     android:layout_height="wrap_content"/>
             </io.chaldeaprjkt.gamespace.widget.QuickStartAppView>
 
+            <io.chaldeaprjkt.gamespace.widget.MiniPlayerView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/player_background"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:paddingBottom="6dp">
+
+                <include layout="@layout/mini_player" />
+            </io.chaldeaprjkt.gamespace.widget.MiniPlayerView>
+
             <include layout="@layout/tiles" />
 
             <io.chaldeaprjkt.gamespace.widget.MemoryView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="12dp"
                 android:gravity="center"
                 android:textSize="13sp" />
 

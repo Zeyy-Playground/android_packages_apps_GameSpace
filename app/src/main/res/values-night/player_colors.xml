@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="player_container">@android:color/system_secondary_container_dark</color>
+    <color name="player_on_container">@android:color/system_on_secondary_container_dark</color>
+    <color name="player_primary">@android:color/system_primary_dark</color>
+    <color name="player_on_primary">@android:color/system_on_primary_dark</color>
+</resources>
