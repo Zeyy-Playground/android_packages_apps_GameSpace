@@ -18,12 +18,16 @@ package io.chaldeaprjkt.gamespace.preferences;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.graphics.Rect;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.view.Window;
 import android.view.ViewGroup;
-import android.widget.ListView;
+import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -32,6 +36,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.PreferenceDialogFragmentCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -66,23 +72,31 @@ public class QuickStartAppPreferenceDialogFragment extends PreferenceDialogFragm
                 selectedPackages.add(app);
             }
         }
-        boolean[] checkedItems = new boolean[preference.getAppNames().length];
-        String[] appPackageNames = preference.getAppPackageNames();
-        for (int i = 0; i < appPackageNames.length; i++) {
-            checkedItems[i] = selectedPackages.contains(appPackageNames[i]);
-        }
+        final Context themed = new ContextThemeWrapper(context,
+                com.google.android.material.R.style.Theme_Material3_DynamicColors_DayNight);
+        final RecyclerView list = new RecyclerView(themed);
+        list.setLayoutManager(new LinearLayoutManager(themed));
+        list.setAdapter(new QuickStartAppAdapter(preference.getAppNames(),
+                preference.getAppPackageNames(), preference.getAppIcons(), selectedPackages));
+        list.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override
+            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view,
+                    @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                if (parent.getChildAdapterPosition(view) > 0) {
+                    outRect.top = dp(2);
+                }
+            }
+        });
+        list.setClipToPadding(false);
+        list.setPadding(dp(16), dp(8), dp(16), dp(8));
+
+        final int maxHeight = (int) (context.getResources().getDisplayMetrics().heightPixels * 0.6f);
+        final FrameLayout container = new FrameLayout(themed);
+        container.addView(list, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, maxHeight));
+
         builder.setTitle(R.string.quick_start_apps_title)
-                .setMultiChoiceItems(preference.getAppNames(), checkedItems, new DialogInterface.OnMultiChoiceClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which, boolean isChecked) {
-                        String selectedApp = appPackageNames[which];
-                        if (isChecked) {
-                            selectedPackages.add(selectedApp);
-                        } else {
-                            selectedPackages.remove(selectedApp);
-                        }
-                    }
-                })
+                .setView(container)
                 .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
@@ -108,30 +122,17 @@ public class QuickStartAppPreferenceDialogFragment extends PreferenceDialogFragm
             ViewCompat.setOnApplyWindowInsetsListener(decor, (v, insets) -> {
                 Insets bars = insets.getInsets(
                         WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                // Keep the content inside the 16dp inset of the dialog background
+                v.setPadding(bars.left + dp(16), bars.top + dp(16),
+                        bars.right + dp(16), bars.bottom + dp(16));
                 return insets;
             });
-        }
 
-        final ListView list = dialog.findViewById(android.R.id.list);
-        if (list != null) {
-            list.setClipToPadding(false);
-            list.setPadding(
-                    list.getPaddingLeft(),
-                    list.getPaddingTop(),
-                    list.getPaddingRight(),
-                    list.getPaddingBottom() + dp(16) // keeps last row from staying behind buttons
-            );
-
-            list.post(() -> {
-                int screenH = list.getResources().getDisplayMetrics().heightPixels;
-                int max = (int) (screenH * 0.6f); // cap to ~60% of screen
-                if (list.getHeight() > max) {
-                    ViewGroup.LayoutParams lp = list.getLayoutParams();
-                    lp.height = max;
-                    list.setLayoutParams(lp);
-                }
-            });
+            final GradientDrawable background = new GradientDrawable();
+            background.setColor(window.getContext().getColor(R.color.quick_start_dialog_bg));
+            background.setCornerRadius(dp(28));
+            window.setBackgroundDrawable(new InsetDrawable(background, dp(16)));
+            ViewCompat.requestApplyInsets(decor);
         }
     }
 
