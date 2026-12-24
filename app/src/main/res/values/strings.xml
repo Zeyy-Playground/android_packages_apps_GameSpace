@@ -152,7 +152,7 @@
     <string name="player_previous">Previous</string>
     <string name="player_next">Next</string>
     <string name="player_idle_title">No music playing</string>
-    <string name="player_idle_summary">Play from Sonvra</string>
+    <string name="player_idle_summary">Play from your music player</string>
     <string name="action_sidebar">Sidebar</string>
     <string name="tiles_edit">Edit</string>
     <string name="tiles_done">Done</string>

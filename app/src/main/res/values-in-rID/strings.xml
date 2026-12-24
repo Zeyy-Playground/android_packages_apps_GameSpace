@@ -112,7 +112,7 @@
     <string name="player_previous">Sebelumnya</string>
     <string name="player_next">Berikutnya</string>
     <string name="player_idle_title">Tidak ada musik</string>
-    <string name="player_idle_summary">Putar dari Sonvra</string>
+    <string name="player_idle_summary">Putar dari pemutar musik</string>
     <string name="action_sidebar">Sidebar</string>
     <string name="tiles_edit">Edit</string>
     <string name="tiles_done">Selesai</string>

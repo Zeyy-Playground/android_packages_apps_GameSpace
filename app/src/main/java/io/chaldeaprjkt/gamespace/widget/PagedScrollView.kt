@@ -4,6 +4,7 @@
 package io.chaldeaprjkt.gamespace.widget
 
 import android.content.Context
+import android.graphics.Canvas
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -43,6 +44,14 @@ class PagedScrollView @JvmOverloads constructor(
             snap()
         }
         return handled
+    }
+
+    // Keep tiles of the neighbouring page from showing past the edge
+    override fun dispatchDraw(canvas: Canvas) {
+        val save = canvas.save()
+        canvas.clipRect(scrollX, scrollY, scrollX + width, scrollY + height)
+        super.dispatchDraw(canvas)
+        canvas.restoreToCount(save)
     }
 
     // The fling is replaced by snapping to the next or previous page

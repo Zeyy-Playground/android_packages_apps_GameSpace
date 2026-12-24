@@ -153,12 +153,14 @@ public class MiniPlayerView extends LinearLayout {
         }
         if (art != null) {
             mArt.setImageTintList(null);
+            mArt.setFillColor(0);
             mArt.setBackground(null);
             mArt.setScaleType(ImageView.ScaleType.CENTER_CROP);
             mArt.setImageBitmap(art);
         } else {
             mArt.setImageTintList(ColorStateList.valueOf(
-                    getContext().getColor(R.color.player_on_container)));
+                    getContext().getColor(R.color.player_on_primary)));
+            mArt.setFillColor(getContext().getColor(R.color.player_primary));
             mArt.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
             mArt.setImageResource(R.drawable.ic_player_note);
         }

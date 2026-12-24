@@ -18,6 +18,14 @@ public class CookieImageView extends ImageView {
     private final Path mPath = new Path();
     private final Paint mMask = new Paint(Paint.ANTI_ALIAS_FLAG);
 
+    private int mFill;
+
+    /** Colours the whole cookie behind the image, or nothing when 0. */
+    void setFillColor(int color) {
+        mFill = color;
+        invalidate();
+    }
+
     public CookieImageView(Context context, AttributeSet attrs) {
         super(context, attrs);
         setScaleType(ScaleType.CENTER_CROP);
@@ -47,6 +55,7 @@ public class CookieImageView extends ImageView {
     @Override
     protected void onDraw(Canvas canvas) {
         final int layer = canvas.saveLayer(0, 0, getWidth(), getHeight(), null);
+        if (mFill != 0) canvas.drawColor(mFill);
         super.onDraw(canvas);
         canvas.drawPath(mPath, mMask);
         canvas.restoreToCount(layer);
